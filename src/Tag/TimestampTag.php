@@ -1,30 +1,43 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tecfinite\ZatcaQr\Tag;
 
-use DateTime;
+use DateTimeImmutable;
+use DateTimeInterface;
 use DateTimeZone;
-use JetBrains\PhpStorm\Pure;
+use Exception;
+use Tecfinite\ZatcaQr\Exception\InvalidTagValueException;
 
 class TimestampTag extends Tag
 {
-    private const INDEX = 3;
-
-    public function __construct(string $value)
+    public function __construct(DateTimeInterface|string $value = 'now')
     {
-        if ( $value === 'now') {
-            $value = $this->createNewDate();
-        }
-        parent::__construct(self::INDEX, $value);
-    }
+        if ($value instanceof DateTimeInterface) {
+            $formatted = $value->format(DateTimeInterface::ATOM);
+        } elseif ($value === 'now') {
+            $formatted = (new DateTimeImmutable('now', new DateTimeZone('Asia/Riyadh')))
+                ->format(DateTimeInterface::ATOM);
+        } else {
+            $trimmed = trim($value);
+            if ($trimmed === '') {
+                throw new InvalidTagValueException('Timestamp cannot be empty.');
+            }
 
-    private function createNewDate(): string
-    {
-        try {
-            $timestamp = new DateTime('now', new DateTimeZone('Asia/Riyadh'));
-            return $timestamp->format(\DateTimeInterface::ISO8601);
-        } catch (\Exception $e) {
-            return '0000-00-00';
+            try {
+                new DateTimeImmutable($trimmed);
+            } catch (Exception $e) {
+                throw new InvalidTagValueException(
+                    sprintf('Invalid timestamp value "%s": %s', $value, $e->getMessage()),
+                    0,
+                    $e
+                );
+            }
+
+            $formatted = $trimmed;
         }
+
+        parent::__construct(TagId::Timestamp->value, $formatted);
     }
 }

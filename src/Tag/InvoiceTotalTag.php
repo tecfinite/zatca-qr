@@ -1,16 +1,13 @@
 <?php
 
-namespace Tecfinite\ZatcaQr\Tag;
+declare(strict_types=1);
 
-use JetBrains\PhpStorm\Pure;
+namespace Tecfinite\ZatcaQr\Tag;
 
 class InvoiceTotalTag extends Tag
 {
-
-    private const INDEX = 4;
-
-    #[Pure] public function __construct(string $value)
+    public function __construct(int|float|string $value)
     {
-        parent::__construct(self::INDEX, $value);
+        parent::__construct(TagId::InvoiceTotal->value, self::normalizeAmount($value, 'Invoice total'));
     }
 }

@@ -1,11 +1,13 @@
 {
     "name": "tecfinite/zatca-qr",
-    "description": "This package takes ZATCA invoice data and generates ZATCA TLV string and Qr code image.",
+    "description": "This package takes ZATCA invoice data and generates ZATCA TLV string and QR code image.",
     "keywords": [
         "tecfinite",
         "zatca",
         "zatca invoice",
-        "zatca qr"
+        "zatca qr",
+        "e-invoice",
+        "tlv"
     ],
     "homepage": "https://github.com/tecfinite/zatca-qr",
     "license": "MIT",
@@ -25,27 +27,32 @@
     ],
     "require": {
         "php": "^8.1",
-        "endroid/qr-code": "^4.7.0"
+        "endroid/qr-code": "^5.0"
     },
     "require-dev": {
-        "friendsofphp/php-cs-fixer": "^v3.13.2",
-        "pestphp/pest": "^v1.22.3",
-        "spatie/ray": "^1.36.0"
+        "friendsofphp/php-cs-fixer": "^3.64",
+        "pestphp/pest": "^2.36",
+        "phpstan/phpstan": "^1.12"
+    },
+    "suggest": {
+        "ext-gd": "Required for generating PNG or WebP QR code images (SVG requires no extension)."
     },
     "autoload": {
         "psr-4": {
-            "Tecfinite\\ZatcaQr\\": "src"
+            "Tecfinite\\ZatcaQr\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Tecfinite\\ZatcaQr\\Tests\\": "tests"
+            "Tecfinite\\ZatcaQr\\Tests\\": "tests/"
         }
     },
     "scripts": {
         "test": "vendor/bin/pest",
         "test-coverage": "vendor/bin/pest --coverage",
-        "format": "vendor/bin/php-cs-fixer fix --allow-risky=yes"
+        "analyse": "vendor/bin/phpstan analyse",
+        "format": "vendor/bin/php-cs-fixer fix",
+        "format-check": "vendor/bin/php-cs-fixer fix --dry-run --diff"
     },
     "config": {
         "sort-packages": true,

@@ -1,16 +1,16 @@
 <?php
 
-namespace Tecfinite\ZatcaQr\Tag;
+declare(strict_types=1);
 
-use JetBrains\PhpStorm\Pure;
+namespace Tecfinite\ZatcaQr\Tag;
 
 class SellerTag extends Tag
 {
-    private const INDEX = 1;
-
-    #[Pure] public function __construct(string $value)
+    public function __construct(string $value)
     {
-        parent::__construct(self::INDEX, $value);
-    }
+        self::assertValidUtf8($value, 'Seller name');
+        self::assertNonEmpty($value, 'Seller name');
 
+        parent::__construct(TagId::Seller->value, $value);
+    }
 }

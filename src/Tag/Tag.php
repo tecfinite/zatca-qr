@@ -1,79 +1,117 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tecfinite\ZatcaQr\Tag;
 
-use JetBrains\PhpStorm\Pure;
+use Tecfinite\ZatcaQr\Exception\InvalidTagValueException;
 
 abstract class Tag
 {
-    private int $tag;
-    private string $value;
+    public const MIN_TAG_ID = 1;
+    public const MAX_TAG_ID = 255;
+    public const MAX_BYTE_LENGTH = 255;
+
+    private readonly int $tag;
+    private readonly string $value;
 
     public function __construct(int $tag, string $value)
     {
-        $this->tag = $tag;
-        if(mb_detect_encoding($value, ['UTF-8']) === 'UTF-8'){
-            $this->value = $value;
-        } else {
-            $this->value = utf8_decode($value);
+        if ($tag < self::MIN_TAG_ID || $tag > self::MAX_TAG_ID) {
+            throw new InvalidTagValueException(
+                sprintf('Tag ID must be between %d and %d, got %d.', self::MIN_TAG_ID, self::MAX_TAG_ID, $tag)
+            );
         }
+
+        $byteLength = strlen($value);
+        if ($byteLength > self::MAX_BYTE_LENGTH) {
+            throw new InvalidTagValueException(
+                sprintf(
+                    'Tag %d value exceeds maximum TLV byte length of %d bytes (got %d bytes).',
+                    $tag,
+                    self::MAX_BYTE_LENGTH,
+                    $byteLength
+                )
+            );
+        }
+
+        $this->tag = $tag;
+        $this->value = $value;
     }
 
-    /**
-     * @return int
-     */
     public function getTag(): int
     {
         return $this->tag;
     }
 
-    /**
-     * @return int
-     */
-    #[Pure] public function getLength(): int
+    public function getLength(): int
     {
-        return strlen($this->hexValue()) / 2;
+        return strlen($this->value);
     }
 
-    /**
-     * @return string
-     */
     public function getValue(): string
     {
         return $this->value;
     }
 
-    /**
-     * @return string
-     */
     public function hexTag(): string
     {
-        return strlen(dechex($this->tag)) ? '0' . dechex($this->tag) : dechex($this->tag);
+        return sprintf('%02x', $this->tag);
     }
 
-    /**
-     * @return string
-     */
-    #[Pure] public function hexLength(): string
+    public function hexLength(): string
     {
-        return strlen(dechex($this->getLength())) < 2 ? '0' . dechex($this->getLength()) : dechex($this->getLength());
+        return sprintf('%02x', $this->getLength());
     }
 
-    /**
-     * @return string
-     */
     public function hexValue(): string
     {
         return bin2hex($this->value);
     }
 
-    /**
-     * @return string
-     */
-    #[Pure] public function __toString(): string
+    public function toBinary(): string
+    {
+        return pack('CC', $this->tag, $this->getLength()) . $this->value;
+    }
+
+    public function __toString(): string
     {
         return $this->hexTag() . $this->hexLength() . $this->hexValue();
     }
 
+    protected static function assertValidUtf8(string $value, string $label): void
+    {
+        if (preg_match('//u', $value) !== 1) {
+            throw new InvalidTagValueException(sprintf('%s must be valid UTF-8.', $label));
+        }
+    }
 
+    protected static function assertNonEmpty(string $value, string $label): void
+    {
+        if (trim($value) === '') {
+            throw new InvalidTagValueException(sprintf('%s cannot be empty.', $label));
+        }
+    }
+
+    protected static function normalizeAmount(int|float|string $value, string $label): string
+    {
+        if (is_int($value) || is_float($value)) {
+            if (!is_finite((float) $value) || $value < 0) {
+                throw new InvalidTagValueException(sprintf('%s must be a non-negative finite number.', $label));
+            }
+
+            return number_format((float) $value, 2, '.', '');
+        }
+
+        $trimmed = trim($value);
+        if ($trimmed === '' || !is_numeric($trimmed)) {
+            throw new InvalidTagValueException(sprintf('%s must be a valid numeric value, got "%s".', $label, $value));
+        }
+
+        if ((float) $trimmed < 0) {
+            throw new InvalidTagValueException(sprintf('%s must be a non-negative amount, got "%s".', $label, $value));
+        }
+
+        return $trimmed;
+    }
 }

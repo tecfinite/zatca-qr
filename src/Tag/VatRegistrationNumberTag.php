@@ -1,15 +1,22 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tecfinite\ZatcaQr\Tag;
 
-use JetBrains\PhpStorm\Pure;
+use Tecfinite\ZatcaQr\Exception\InvalidTagValueException;
 
 class VatRegistrationNumberTag extends Tag
 {
-    private const INDEX = 2;
-
-    #[Pure] public function __construct(string $value)
+    public function __construct(string $value)
     {
-        parent::__construct(self::INDEX, $value);
+        $trimmed = trim($value);
+        if (preg_match('/^3\d{13}3$/', $trimmed) !== 1) {
+            throw new InvalidTagValueException(
+                sprintf('VAT registration number must be 15 digits starting and ending with 3, got "%s".', $value)
+            );
+        }
+
+        parent::__construct(TagId::VatRegistrationNumber->value, $trimmed);
     }
 }
