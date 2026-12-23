@@ -21,6 +21,7 @@ All notable changes to `zatca-qr` will be documented in this file.
 - Unit and feature Pest test suites covering Phase 1, Phase 2, decoding, validation, and QR rendering.
 
 ### Changed
+- Raised minimum PHP version to `^8.2` (PHP 8.1 is EOL; `pestphp/pest` `v2.36.1` requires PHP `^8.2` to install patched `phpunit/phpunit` `10.5.63`).
 - Upgraded `endroid/qr-code` to `^5.0` and `pestphp/pest` to `^2.36`.
 - Removed `spatie/ray` from `require-dev` and `composer.lock` from version control.
 - Replaced deprecated `utf8_decode()` / `mb_detect_encoding()` logic and removed undeclared `JetBrains\PhpStorm\Pure` attributes.

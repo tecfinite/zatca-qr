@@ -4,7 +4,9 @@
 
 Basic Phase 1 usage (`new ZatcaQr(...)`, `tlvString()`, `toBase64()`, and `image()->saveToFile(...)`) remains supported, but `v2.0` introduces dependency updates and stricter runtime validation.
 
-### 1. Update Composer Dependencies
+### 1. Update PHP & Composer Dependencies
+
+`v2.0` requires **PHP `8.2+`** (PHP 8.1 is EOL).
 
 ```bash
 composer require tecfinite/zatca-qr:^2.0
