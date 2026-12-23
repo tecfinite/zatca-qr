@@ -2,7 +2,7 @@
 
 All notable changes to `zatca-qr` will be documented in this file.
 
-## Unreleased
+## v2.0.0 - 2026-12-23
 
 ### Security
 - Removed leaked commented-out Google Maps API key in `tests/ExampleTest.php` and committed test report artifact `build/report.junit.xml`.
